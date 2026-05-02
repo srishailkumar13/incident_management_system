@@ -1,0 +1,23 @@
+version: '3.8'
+services:
+  redis:
+    image: "redis:alpine"
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+  mongodb:
+    image: "mongo:6"
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+  
+  postgres:
+    image: "postgres:15"
+    container_name: postgres
+    environment:
+      POSTGRES_USER: im_user
+      POSTGRES_PASSWORD: im_password
+      POSTGRES_DB: im_db
+    ports:
+      - "5432:5432"
