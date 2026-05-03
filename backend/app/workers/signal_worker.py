@@ -2,7 +2,7 @@ import requests
 import time
 import random
 
-URL = "http://127.0.0.1:8000/ingest"
+URL = "http://backend:8000/ingest"
 
 components = ["CACHE_CLUSTER_01", "CACHE_CLUSTER_02", "API_GATEWAY"]
 severities = ["LOW", "MEDIUM", "HIGH"]

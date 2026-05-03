@@ -7,7 +7,7 @@ import streamlit as st
 
 st.set_page_config(layout="wide")
 try:
-    response = requests.get("http://127.0.0.1:8000/metrics", timeout=2)
+    response = requests.get("http://backend:8000/metrics", timeout=2)
 
     response.raise_for_status()  # ✅ ALWAYS CHECK FIRST
 

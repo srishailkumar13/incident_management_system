@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 from pymongo import MongoClient
 
 # Mongo connection
-client = MongoClient("mongodb://localhost:27017")
+client = MongoClient("mongodb://mongodb:27017")
 db = client["signals_db"]
 collection = db["signals"]
 

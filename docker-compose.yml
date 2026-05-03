@@ -21,3 +21,27 @@ services:
       POSTGRES_DB: im_db
     ports:
       - "5432:5432"
+  backend:
+    build: ./backend
+    container_name: backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+      - mongodb
+      - postgres
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+  worker:
+    build: ./backend
+    container_name: worker
+    command: python app/workers/signal_worker.py
+    depends_on:
+      - backend
+      - redis
+      - mongodb
