@@ -1,11 +1,32 @@
 import streamlit as st
 from streamlit_autorefresh import st_autorefresh
-import requests
+import requests, time
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 st.set_page_config(layout="wide")
+try:
+    response = requests.get("http://127.0.0.1:8000/metrics", timeout=2)
+
+    response.raise_for_status()  # ✅ ALWAYS CHECK FIRST
+
+    if response.text.strip():
+        data = response.json()
+    else:
+        raise ValueError("Empty response")
+
+    print("DATA FROM API:", data)
+
+except Exception as e:
+    print("ERROR FETCHING API:", e)
+
+    data = {
+        "signals_per_sec": 0,
+        "total_signals": 0,
+        "components": [],
+        "alerts": []
+    }
 
 # 💣 FULL RESET CSS
 st.markdown("""
@@ -249,7 +270,6 @@ st.markdown('<div class="title">🚀 Signal Monitoring Dashboard</div>', unsafe_
 # ======================
 # 📡 FETCH DATA
 # ======================
-data = requests.get("http://127.0.0.1:8000/metrics").json()
 
 # ======================
 # 🔥 TOP LAYOUT

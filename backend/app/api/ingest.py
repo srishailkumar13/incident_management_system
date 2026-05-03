@@ -1,15 +1,21 @@
-from datetime import datetime
-from fastapi import APIRouter, Request
-from app.core.mongo_client import mongo_db
+
+import signal
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+
+class Signal(BaseModel):
+    component: str
+    severity: str
 
 router = APIRouter()
 
 @router.post("/ingest")
-async def ingest_signal(request: Request):
-    signal = await request.json()
-    signal["timestamp"] = datetime.utcnow()
-    mongo_db.signals.insert_one(signal)
-    print(f"Inserted:", signal)
+async def ingest_signal(signal: Signal):
+    component = signal.component
+    severity = signal.severity
+
+    print(f"Received: {component} - {severity}")
 
 
     return {"status": "ok"}

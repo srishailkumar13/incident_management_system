@@ -1,23 +1,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pymongo import MongoClient
+from datetime import datetime
 
-from app.api.ingest import router as ingest_router
-from app.core.mongo_client import mongo_db
+# import your metrics function
 from app.core.metrics import get_metrics
 
-# ✅ Redis
-from app.core.redis_client import cache_metrics, get_cached_metrics
-
+# =========================
+# APP INIT
+# =========================
 app = FastAPI()
 
-# ======================
-# 🔗 ROUTERS
-# ======================
-app.include_router(ingest_router)
-
-# ======================
-# 🌐 CORS
-# ======================
+# =========================
+# CORS (IMPORTANT for Streamlit)
+# =========================
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -26,22 +22,52 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ======================
-# 📊 METRICS API (CACHED)
-# ======================
+# =========================
+# DATABASE
+# =========================
+client = MongoClient("mongodb://localhost:27017")
+db = client["signals_db"]
+collection = db["signals"]
+
+# =========================
+# INGEST API
+# =========================
+@app.post("/ingest")
+def ingest(data: dict):
+    try:
+        # 🔥 CRITICAL: timestamp for signals/sec calculation
+        data["timestamp"] = datetime.utcnow()
+
+        collection.insert_one(data)
+
+        return {"status": "ok"}
+
+    except Exception as e:
+        return {"error": str(e)}
+
+
+# =========================
+# METRICS API
+# =========================
 @app.get("/metrics")
 def metrics_api():
-    cached = get_cached_metrics()
-    if cached:
-        return cached
+    try:
+        data = get_metrics()
+        return data
 
-    data = get_metrics(mongo_db)
-    cache_metrics(data)
-    return data
+    except Exception as e:
+        print("ERROR in /metrics:", e)
+        return {
+            "signals_per_sec": 0,
+            "total_signals": 0,
+            "components": [],
+            "alerts": []
+        }
 
-# ======================
-# 📦 RAW SIGNALS (DEBUG)
-# ======================
-@app.get("/signals")
-def get_signals():
-    return list(mongo_db.signals.find({}, {"_id": 0}))
+
+# =========================
+# HEALTH CHECK (optional)
+# =========================
+@app.get("/")
+def home():
+    return {"message": "Signal Monitoring API running 🚀"}
