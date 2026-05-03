@@ -9,6 +9,19 @@ This project is a real-time signal monitoring system that simulates events, proc
 
 Worker → Backend (FastAPI) → MongoDB + Redis + Postgres → Frontend (Streamlit)
 
+## Architecture Diagram
+
+[Frontend (Streamlit)]
+        ↓
+[Backend (FastAPI)]
+        ↓
+ ┌───────────────┬───────────────┐
+ |               |               |
+Redis         MongoDB       PostgreSQL
+(Cache)       (Events)      (Relational)
+        ↓
+     Worker Service
+
 ---
 
 ## ⚙️ Tech Stack
